@@ -1,13 +1,328 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Farmer John Maggot · Games</title>
-<style>body{font:16px/1.55 -apple-system,system-ui,sans-serif;max-width:680px;margin:40px auto;padding:0 20px;color:#1d2a4d;background:#f4f2ea}h1{font-size:28px}a{color:#1d2a4d}</style></head>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="Farmer John Maggot. Small pixel games made in the United Kingdom.">
+  <meta name="theme-color" content="#a9c4d6">
+  <title>Farmer John Maggot · Games</title>
+  <link rel="icon" type="image/png" href="assets/favicon.png">
+  <style>
+    @font-face {
+      font-family: "Pixelify Sans";
+      src: url("assets/PixelifySans.ttf") format("truetype");
+      font-weight: 400 700;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: "Inter";
+      src: url("assets/Inter.ttf") format("truetype");
+      font-weight: 100 900;
+      font-display: swap;
+    }
+
+    :root {
+      --navy: #2c3354;
+      --ink: #202740;
+      --muted: #4c5060;
+      --cream: #fff1db;
+      --sky: #a9c4d6;
+      --grass: #8fa65a;
+    }
+
+    * { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      min-height: 100svh;
+      display: flex;
+      flex-direction: column;
+      background: var(--cream);
+      color: var(--ink);
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif, "Apple Color Emoji", "Noto Color Emoji";
+    }
+    a { color: inherit; -webkit-tap-highlight-color: transparent; }
+    a:focus-visible { outline: 3px solid #ad2f45; outline-offset: 4px; }
+    img { display: block; max-width: 100%; image-rendering: pixelated; }
+
+    header {
+      background: var(--sky);
+      padding: calc(14px + env(safe-area-inset-top)) 0 0;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .scene {
+      position: relative;
+      height: 165px;
+      background-image: url("assets/grass.png");
+      background-size: 66px 48px;
+      background-repeat: repeat-x;
+      background-position: center bottom;
+      image-rendering: pixelated;
+    }
+    .avatar {
+      position: absolute;
+      width: 78px;
+      height: 153px;
+      left: 50%;
+      bottom: 6px;
+      transform: translateX(-50%);
+    }
+    .cloud {
+      position: absolute;
+      width: 66px;
+      height: 22px;
+      shape-rendering: crispEdges;
+      fill: #f8f1e3;
+      opacity: .8;
+    }
+    .cloud-left { left: calc(50% - 155px); top: 34px; }
+    .cloud-right { right: calc(50% - 153px); top: 72px; transform: scale(.75); transform-origin: right center; }
+
+    h1 {
+      margin: 0;
+      font-family: "Pixelify Sans", "Inter", sans-serif;
+      font-size: clamp(25px, 6.9vw, 38px);
+      white-space: nowrap;
+      line-height: 1.08;
+      font-weight: 700;
+      letter-spacing: -.3px;
+      color: var(--ink);
+    }
+    .tagline {
+      margin: 9px 0 0;
+      text-wrap: balance;
+      font-size: 15px;
+      line-height: 1.45;
+      font-weight: 500;
+      color: var(--navy);
+    }
+
+    .field {
+      height: 8px;
+      flex: none;
+      background-color: var(--grass);
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='8' shape-rendering='crispEdges'%3E%3Cpath fill='%23fff1db' d='M0 4h32v4H0zM4 2h8v2H4zM20 0h4v4h-4zM18 2h8v2h-8z'/%3E%3C/svg%3E");
+      background-repeat: repeat-x;
+    }
+    .intro { padding: 14px 16px 0; text-align: center; }
+
+    main {
+      width: 100%;
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 26px 20px 8px;
+      flex: 1;
+    }
+    .section-heading {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 0 0 15px;
+      color: var(--navy);
+      font-size: 12px;
+      line-height: 1.3;
+      font-weight: 700;
+      letter-spacing: .09em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+    .section-heading::before,
+    .section-heading::after {
+      content: "";
+      height: 1px;
+      flex: 1;
+      background: #d8c7ab;
+    }
+
+    .games {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: grid;
+      gap: 16px;
+    }
+    .game {
+      display: grid;
+      grid-template-columns: 76px minmax(0, 1fr);
+      align-items: center;
+      gap: 14px;
+      min-height: 124px;
+      padding: 15px;
+      border: 2px solid var(--navy);
+      border-radius: 10px;
+      background: #fffaf0;
+      box-shadow: 0 4px 0 var(--navy);
+      text-decoration: none;
+      transition: transform .12s ease, box-shadow .12s ease, background-color .12s ease;
+      touch-action: manipulation;
+    }
+    .game img {
+      width: 76px;
+      height: 76px;
+      border-radius: 17px;
+    }
+    .game h3 {
+      margin: 0 0 4px;
+      font-size: 21px;
+      line-height: 1.2;
+      font-weight: 750;
+      letter-spacing: -.4px;
+      color: var(--ink);
+    }
+    .description {
+      display: block;
+      margin: 0;
+      font-size: 13px;
+      line-height: 1.4;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    .store {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 10px;
+      padding: 6px 10px;
+      border-radius: 5px;
+      background: var(--navy);
+      color: #fffaf0;
+      font-size: 12px;
+      line-height: 1.2;
+      font-weight: 650;
+    }
+    .store svg { width: 14px; height: 14px; flex: none; }
+
+    @media (hover: hover) {
+      .game:hover { transform: translateY(-2px); box-shadow: 0 6px 0 var(--navy); background: #fffdf7; }
+      footer a:hover { color: #ad2f45; }
+    }
+    .game:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--navy); }
+
+    footer {
+      width: 100%;
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 20px 20px calc(24px + env(safe-area-inset-bottom));
+      text-align: center;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+    .support {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 12px;
+      border-top: 1px solid #ddccb2;
+      padding-top: 12px;
+    }
+    .support span { color: #8c806d; }
+    footer a {
+      display: inline-block;
+      min-height: 36px;
+      padding: 8px 0;
+      text-underline-offset: 3px;
+      color: var(--navy);
+      font-weight: 550;
+    }
+    footer p { margin: 0; }
+
+    @media (max-width: 359px) {
+      main { padding-left: 12px; padding-right: 12px; }
+      .game { grid-template-columns: 52px minmax(0, 1fr); gap: 10px; padding: 12px; }
+      .game img { width: 52px; height: 52px; border-radius: 12px; }
+      .game h3 { font-size: 19px; }
+      .description { font-size: 12px; letter-spacing: -.2px; }
+      .cloud { display: none; }
+      .support { flex-wrap: wrap; gap: 0 8px; }
+      .support span { display: none; }
+    }
+    @media (max-width: 389px) and (min-width: 360px) {
+      .description { font-size: 12.5px; letter-spacing: -.15px; }
+      .tagline { font-size: 14px; }
+    }
+    @media (max-height: 700px) and (max-width: 699px) {
+      header { padding-top: calc(6px + env(safe-area-inset-top)); }
+      .scene { height: 114px; background-size: 44px 32px; }
+      .avatar { width: 52px; height: 102px; bottom: 4px; }
+      .cloud-left { top: 22px; }
+      .cloud-right { top: 40px; }
+      .intro { padding-top: 10px; }
+      main { padding-top: 16px; }
+      .section-heading { margin-bottom: 11px; }
+      .games { gap: 13px; }
+      .game { min-height: 0; padding-top: 12px; padding-bottom: 12px; }
+    }
+    @media (min-width: 700px) {
+      header { padding-top: 22px; }
+      h1 { font-size: 46px; }
+      .tagline { font-size: 17px; }
+      .intro { padding-top: 24px; }
+      main, footer { max-width: 520px; }
+      main { padding-top: 30px; }
+      .cloud-left { left: calc(50% - 260px); }
+      .cloud-right { right: calc(50% - 260px); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .game { transition: none; }
+    }
+  </style>
+</head>
 <body>
-<h1>Farmer John Maggot</h1>
-<p>Small pixel games made in the United Kingdom.</p>
-<ul>
-<li><a href="/pixeldive/">Pixel Dive</a></li>
-<li><a href="/tzing/">T-Zing</a></li>
-</ul>
-<p>Contact: <a href="mailto:farmerjohnmaggot@gmail.com">farmerjohnmaggot@gmail.com</a></p>
-</body></html>
+  <header>
+    <div class="scene">
+      <svg class="cloud cloud-left" viewBox="0 0 30 10" aria-hidden="true"><path d="M0 5h4V3h7V1h8v2h6v2h5v5H0z"/></svg>
+      <svg class="cloud cloud-right" viewBox="0 0 30 10" aria-hidden="true"><path d="M0 5h4V3h7V1h8v2h6v2h5v5H0z"/></svg>
+      <img class="avatar" src="assets/studio-avatar.png" width="78" height="153" alt="Farmer John Maggot logo: a pixel-art farmer in overalls holding a pitchfork">
+    </div>
+  </header>
+  <div class="field" aria-hidden="true"></div>
+  <div class="intro">
+    <h1>Farmer John Maggot</h1>
+    <p class="tagline">Small pixel games made in the United Kingdom.</p>
+  </div>
+
+  <main>
+    <section aria-labelledby="games-heading">
+      <h2 class="section-heading" id="games-heading">Our games on the App Store</h2>
+
+      <!-- To add a game, duplicate one list item and change its link, icon and text. -->
+      <ul class="games">
+        <li>
+          <a class="game" href="https://apps.apple.com/app/id6839579211">
+            <img src="assets/pixel-dive.jpg" width="76" height="76" alt="">
+            <span>
+              <h3>🏊 Pixel Dive</h3>
+              <span class="description">Dive 45 cliffs around the world</span>
+              <span class="store">View on the App Store <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.7" stroke-linecap="square"/></svg></span>
+            </span>
+          </a>
+        </li>
+        <li>
+          <a class="game" href="https://apps.apple.com/app/t-zing/id6827123406">
+            <img src="assets/t-zing.jpg" width="76" height="76" alt="">
+            <span>
+              <h3>🧗 T-Zing</h3>
+              <span class="description">Pixel-art ragdoll climbing game</span>
+              <span class="store">View on the App Store <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.7" stroke-linecap="square"/></svg></span>
+            </span>
+          </a>
+        </li>
+      </ul>
+    </section>
+  </main>
+
+  <footer>
+    <nav class="support" aria-label="Game support">
+      <a href="/pixeldive/">Pixel Dive support</a>
+      <span aria-hidden="true">·</span>
+      <a href="/tzing/">T-Zing support</a>
+    </nav>
+    <p>Contact: <a href="mailto:farmerjohnmaggot@gmail.com">farmerjohnmaggot@gmail.com</a></p>
+  </footer>
+</body>
+</html>
